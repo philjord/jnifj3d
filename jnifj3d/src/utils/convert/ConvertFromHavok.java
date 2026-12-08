@@ -15,6 +15,27 @@ import nif.compound.NifVector3;
 import nif.compound.NifVector4;
 
 public class ConvertFromHavok {
+	// actual code here:
+	//https://github.com/fo76utils/nifskope/blob/develop/src/gl/gltools.cpp#L642
+	/*
+static const float hkScale660 = 1.0 / 1.42875 * 10.0;
+static const float hkScale2010 = 1.0 / 1.42875 * 100.0;
+
+float bhkScale( const NifModel * nif )
+{
+	return (nif->getBSVersion() < 47) ? hkScale660 : hkScale2010;
+}
+
+float bhkInvScale( const NifModel * nif )
+{
+	return (nif->getBSVersion() < 47) ? 1.0 / hkScale660 : 1.0 / hkScale2010;
+}
+
+float bhkScaleMult( const NifModel * nif )
+{
+	return (nif->getBSVersion() < 47) ? 1.0 : 10.0;
+}
+	 */
 	/**
 	 * null NifVer = SKYRIM_HAVOK_TO_METERS_SCALE
 	 * hkx file have no NifVer, but they are always Skyrim+
