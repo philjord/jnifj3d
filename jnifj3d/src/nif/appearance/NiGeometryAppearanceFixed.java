@@ -21,7 +21,7 @@ import nif.compound.NifTexDesc;
 import nif.enums.BSShaderFlags;
 import nif.enums.BSShaderType;
 import nif.enums.FaceDrawMode;
-import nif.enums.SkyrimShaderPropertyFlags2;
+import nif.enums.ShaderFlags2;
 import nif.enums.VertMode;
 import nif.j3d.J3dNiAVObject;
 import nif.j3d.J3dNiGeometry;
@@ -355,7 +355,7 @@ public class NiGeometryAppearanceFixed implements NiGeometryAppearance {
 
 						BSMaterialDataBGSM material = MaterialsSource.bgsmSource.getShaderMaterial(bslsp.name);
 						if (material != null) {
-							Texture tex = J3dNiGeometry.loadTexture(material.DiffuseTexture, textureSource);
+							Texture tex = J3dNiGeometry.loadTexture(material.textureList[0], textureSource);
 							tus0.setTexture(tex);
 						}
 
@@ -383,8 +383,8 @@ public class NiGeometryAppearanceFixed implements NiGeometryAppearance {
 					// apparently the The vertex colors are used as well, just not the alpha component when
 					// SF_Vertex_Animation is present
 					// http://niftools.sourceforge.net/forum/viewtopic.php?f=10&t=3276
-					if (SkyrimShaderPropertyFlags2.isBitSet(bslsp.ShaderFlags2,
-							SkyrimShaderPropertyFlags2.SLSF2_Tree_Anim)) {
+					if (ShaderFlags2.isBitSet(bslsp.ShaderFlags2,
+							ShaderFlags2.SLSF2_Tree_Anim)) {
 						textureAttributes.setTextureMode(TextureAttributes.COMBINE);
 						textureAttributes.setCombineAlphaMode(TextureAttributes.COMBINE_REPLACE);
 					}

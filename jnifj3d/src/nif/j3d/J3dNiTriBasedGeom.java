@@ -268,6 +268,7 @@ public abstract class J3dNiTriBasedGeom extends J3dNiGeometry
 				}
 				else
 				{
+					
 					if (optimized && !data.nVer.niGeometryDataToLoadMorphably.contains(new Integer(data.refId)))
 					{
 						if (data.interleavedBuffer == null)
@@ -293,6 +294,9 @@ public abstract class J3dNiTriBasedGeom extends J3dNiGeometry
 
 							geoToCoordOffset = offset;
 
+							//FIXME: need a usehalffloat global
+							//offset += 12;// 3 float = 12 
+							//interleavedStride += 12;							
 							offset += 8;// 3 half float = 6 align on 4
 							interleavedStride += 8;
 
@@ -357,11 +361,11 @@ public abstract class J3dNiTriBasedGeom extends J3dNiGeometry
 
 								int startPos2 = interleavedBuffer.position();
 								for (int c = 0; c < 3; c++)
-								{
+								{																	
 									short hf = FP16.toHalf(verticesOptBuf.get());
 									interleavedBuffer.putShort(hf);
 								}
-
+								
 								interleavedBuffer.position(startPos2 + 8);// minimum alignment of 2*3 is 8
 
 								if (data.hasVertexColors)

@@ -513,9 +513,9 @@ public class J3dNiParticleSystem extends J3dNiGeometry implements GeometryUpdate
 					//for fallout 4 we need to go get the BGEM like in NiGeometryAppearanceShader 
 					BSMaterialDataBGEM em = NiGeometryAppearanceShader.getMaterial(bsesp);
 
-					String SourceTexture = em == null ? bsesp.SourceTexture : em.BaseTexture;
+					String SourceTexture = em == null ? bsesp.SourceTexture : em.textureList[0];
 					boolean hasSourceTexture = SourceTexture != null && SourceTexture.trim().length() > 0;
-					String GreyscaleMap = em == null ? bsesp.GreyscaleTexture : em.GrayscaleToPaletteTexture;
+					String GreyscaleMap = em == null ? bsesp.GreyscaleTexture : em.textureList[1];
 					boolean hasGreyscaleMap = GreyscaleMap != null && GreyscaleMap.trim().length() > 0;
 
 					// now set the texture						

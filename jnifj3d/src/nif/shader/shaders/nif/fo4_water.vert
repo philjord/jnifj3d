@@ -77,7 +77,7 @@ void main( void )
 						  
 	v = vec3(glModelViewMatrix * glVertex);
 	
-	ViewVec = tbnMatrix * -v.xyz;
+	ViewVec = -v.xyz;
 	//https://stackoverflow.com/questions/47992011/opengl-directional-light-shader	
 	if(glLightSource[0].position.w == 1.0)
 		LightDir = vec3(mat4(tbnMatrix) * vec4(-glLightSource[0].position.xyz, 1.0));

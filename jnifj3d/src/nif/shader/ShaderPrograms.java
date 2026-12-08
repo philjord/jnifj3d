@@ -252,7 +252,7 @@ public class ShaderPrograms {
 							line = line.substring("not ".length()).trim();
 						}
 
-						chkgrps.get(chkgrps.size() - 1).addCondition(new ConditionSingle(line, invert));
+						chkgrps.get(chkgrps.size() - 1).addCondition(new ConditionSingle(line, invert, source));
 					} else if (line.startsWith("texcoords")) {
 						line = line.substring("texcoords".length()).trim();
 						String[] list = line.split(" ");
@@ -300,7 +300,6 @@ public class ShaderPrograms {
 		
 		// so uniform names can be applied by CE2 "all attributes system
 		public void refreshShaders() {
-			// this only needs to be applied once for a given program, so if it's live tehn don't reapply the shader
 			if (!shaderProgram.isLive()) {
 				Shader[] shaderArray = shaders.toArray(new Shader[] {});
 				shaderProgram.setShaders(shaderArray);//this guy sets the shader variable names, run in the constructor normally
@@ -412,11 +411,12 @@ public class ShaderPrograms {
 
 	static class ConditionSingle implements Condition {
 
-		private String	left, right;
+		private String	left, right, progName;
 		private Type	comp;
 		private boolean	invert;
 
-		public ConditionSingle(String line, boolean neg) {
+		public ConditionSingle(String line, boolean neg, String progName) {
+			this.progName = progName;
 			invert = neg;
 
 			int pos = -1;
@@ -452,11 +452,13 @@ public class ShaderPrograms {
 				return compare(niGeometry.nVer.LOAD_USER_VER, Integer.parseInt(right)) ^ invert;
 			} else if (left.equalsIgnoreCase("HEADER/User Version 2")) {
 				return compare(niGeometry.nVer.BS_Version, Integer.parseInt(right)) ^ invert;
+			} else if (left.equalsIgnoreCase("BSVersion")) {
+				return compare(niGeometry.nVer.BS_Version, Integer.parseInt(right)) ^ invert;
 			} else if (left.equalsIgnoreCase("NiAVObject/Vertex Flag 1")) {
 				//Possible mistype only BSTriShape has this attribute (I've called it vertexType) FO4 file
 				if (niGeometry instanceof BSTriShape) {
 					BSTriShape bsTriShape = (BSTriShape)niGeometry;
-					return compare(bsTriShape.dwordsPerVertex, Integer.parseInt(right)) ^ invert;
+					return compare(bsTriShape.VertexDesc.vertexFlags, Integer.parseInt(right)) ^ invert;
 				} else {
 					return invert;
 				}
@@ -464,6 +466,13 @@ public class ShaderPrograms {
 				if (niGeometry instanceof NiTriBasedGeom) {
 					NiTriBasedGeom niTriBasedGeom = (NiTriBasedGeom)niGeometry;
 					return compare(niTriBasedGeom.hasShader ? 1 : 0, Integer.parseInt(right)) ^ invert;
+				} else {
+					return invert;
+				}
+			} else if (left.equalsIgnoreCase("NiTriBasedGeomData")) {
+				NiObject data = niToJ3dData.get(niGeometry.data);
+				if (data instanceof NiTriBasedGeomData) {				
+					return  !invert;
 				} else {
 					return invert;
 				}
@@ -496,6 +505,13 @@ public class ShaderPrograms {
 				}
 			} else if (left.equalsIgnoreCase("BSTriShape")) {
 				return (niGeometry instanceof BSTriShape) ^ invert;
+			}  else if (left.equalsIgnoreCase("BSTriShape/Vertex Desc")) {
+				if (niGeometry instanceof BSTriShape) {
+					BSTriShape bts = (BSTriShape)niGeometry;
+					return ((bts.VertexDesc.vertexFlags & Long.parseLong(right)) != 0) ^ invert;
+				} else {
+					return invert;
+				}
 			} else if (left.equalsIgnoreCase("BSSubIndexTriShape")) {
 				return (niGeometry instanceof BSSubIndexTriShape) ^ invert;
 			} else if (left.equalsIgnoreCase("BSMeshLODTriShape")) {
@@ -506,7 +522,8 @@ public class ShaderPrograms {
 				return (props.get(BSEffectShaderProperty.class) != null) ^ invert;
 			} else if (left.equalsIgnoreCase("BSLightingShaderProperty")) {
 				return (props.getBSLightingShaderProperty() != null) ^ invert;
-			} else if (left.equalsIgnoreCase("BSLightingShaderProperty/Skyrim Shader Type")) {
+			} else if (left.equalsIgnoreCase("BSLightingShaderProperty/Skyrim Shader Type")
+					|| left.equalsIgnoreCase("BSLightingShaderProperty/Shader Type")	) {
 				BSLightingShaderProperty bslsp = props.getBSLightingShaderProperty();
 				if (bslsp == null)
 					return invert;
@@ -519,7 +536,6 @@ public class ShaderPrograms {
 				} else {
 					return invert;
 				}
-
 			} else if (left.equalsIgnoreCase("NiVertexColorProperty")) {
 				return (props.get(NiVertexColorProperty.class) != null) ^ invert;
 			} else if (left.equalsIgnoreCase("NiVertexColorProperty/Vertex Mode")) {
@@ -539,7 +555,9 @@ public class ShaderPrograms {
 			} else if (left.equalsIgnoreCase("BSEffectShaderProperty")) {
 				return (props.get(BSEffectShaderProperty.class) != null) ^ invert;
 			}
-			new Throwable("Unknown prog condition " + left + "/" + right + " " + (invert ? "not " : ""));
+			
+			
+			new Throwable("Unknown prog "+progName+" condition " + left + "/" + right + " " + (invert ? "not " : "")).printStackTrace();
 			if (comp == Type.NONE)
 				return !invert;
 
@@ -567,7 +585,7 @@ public class ShaderPrograms {
 				NiAlphaProperty s = (NiAlphaProperty)niToJ3dData.get(bsGeometry.AlphaProperty);
 				return (s != null);
 			} 
-			new Throwable("Unknown prog condition " + left + "/" + right + " " + (invert ? "not " : ""));
+			new Throwable("Unknown prog "+progName+" condition " + left + "/" + right + " " + (invert ? "not " : "")).printStackTrace();
 			if (comp == Type.NONE)
 				return !invert;
 

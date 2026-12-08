@@ -31,7 +31,7 @@ import nif.niobject.bs.BSPackedCombinedSharedGeomDataExtra;
 import nif.niobject.bs.BSPackedCombinedSharedGeomDataExtra.BSPackedGeomData;
 import nif.niobject.bs.BSPackedCombinedSharedGeomDataExtra.BSPackedGeomDataCombined;
 import nif.niobject.bs.BSTriShape;
-import nif.niobject.bs.BSTriShape.VertexFormat;
+import nif.niobject.bs.BSTriShape.BSVertexDesc;
 import tools3d.utils.Utils3D;
 import utils.convert.ConvertFromNif;
 import utils.source.TextureSource;
@@ -300,8 +300,8 @@ public class J3dBSTriShape extends J3dNiTriBasedGeom
 			}
 
 			IndexedGeometryArray iga = null;
-			if (BSTriShape.LOAD_MEGA_OPTIMIZED && !bsTriShape.vertexFormat.isSet(VertexFormat.VF_Skinned)
-					&& !bsTriShape.vertexFormat.isSet(VertexFormat.VF_Male_Eyes))
+			if (BSTriShape.LOAD_MEGA_OPTIMIZED && !bsTriShape.VertexDesc.isVertexAttributeSet(BSVertexDesc.VF_Skinned)
+					&& !bsTriShape.VertexDesc.isVertexAttributeSet(BSVertexDesc.VF_Eye_Data))
 			{
 				JoglesIndexedTriangleArray ita;
 				if ((bsTriShape.normalsOptBuf != null && bsTriShape.tangentsOptBuf != null)
@@ -479,8 +479,8 @@ public class J3dBSTriShape extends J3dNiTriBasedGeom
 
 		if (!morphable)
 		{
-			if (BSTriShape.LOAD_MEGA_OPTIMIZED && !data.vertexFormat.isSet(VertexFormat.VF_Skinned)
-					&& !data.vertexFormat.isSet(VertexFormat.VF_Male_Eyes))
+			if (BSTriShape.LOAD_MEGA_OPTIMIZED && !data.VertexDesc.isVertexAttributeSet(BSVertexDesc.VF_Skinned)
+					&& !data.VertexDesc.isVertexAttributeSet(BSVertexDesc.VF_Eye_Data))
 			{
 				int[] geoToVattrOffset = new int[] { data.geoToTanOffset, data.geoToBiTanOffset };
 

@@ -1,33 +1,9 @@
-#version 120
-
-attribute vec4 glVertex;         
-attribute vec4 glColor;       
-attribute vec3 glNormal;     
-attribute vec2 glMultiTexCoord0; 
-
-
-uniform mat4 glModelViewMatrix;
-uniform mat4 glModelViewProjectionMatrix;
-uniform mat3 glNormalMatrix;
-
-uniform int ignoreVertexColors;
-
-uniform vec4 glLightModelambient;
-
-struct material
-{
-	int lightEnabled;
- 	vec4 ambient;
- 	vec4 diffuse;
- 	vec4 emission; 
- 	vec3 specular;
- 	float shininess;
-};
-uniform material glFrontMaterial;
+#version 410 core
 
 struct lightSource
 {
-	 vec4 position;
+	 //position.w = 0.0f;// 0 means directional light, dir light has position premult * -1
+	 vec4 position;// NOTE! these are pre multiplied by glViewMatrix	 
 	 vec4 diffuse;
 	 vec4 specular;
 	 float constantAttenuation, linearAttenuation, quadraticAttenuation;
@@ -36,50 +12,55 @@ struct lightSource
 };
 
 uniform int numberOfLights;
-const int maxLights = 2;
+const int maxLights = 4;
 uniform lightSource glLightSource[maxLights];
 
 uniform mat4 textureTransform;
-//End of FFP inputs
-varying vec2 glTexCoord0;
 
-attribute vec3 tangent;
-attribute vec3 binormal;
+out vec3 LightDir; //note single light
+out vec3 ViewDir;
 
-varying vec3 LightDir;
-varying vec3 ViewVec;
+out vec2 texCoord;
 
-varying vec3 N;
-varying vec3 t;
-varying vec3 b;
-varying vec3 v;
+out vec3 N;
 
-varying vec4 C;
+out vec4 C;
 
+//#include "uniforms.glsl"
 
+uniform mat3 glNormalMatrix;			// in row-major order
+uniform mat4 glModelViewMatrix;
+uniform mat4 glModelViewProjectionMatrix;
 
-void main( void )
+uniform vec4 vertexColorOverride;	// components greater than zero replace the vertex color
+
+in vec4 glVertex;         
+in vec4 glColor;       
+in vec3 glNormal; 
+in vec2 glMultiTexCoord0; 
+
+//#define BT_NO_TANGENTS 1
+//#include "bonetransform.glsl"
+
+void main()
 {
+	vec4 v = vec4( glVertex.xyz, 1.0 );
+	vec3 n = glNormal;
+
+	//if ( boneWeights[0].x > 0.0 && doSkinning )
+	//	boneTransform( v, n );
+
+	v = glModelViewMatrix * v;
 	gl_Position = glModelViewProjectionMatrix * glVertex;	
-	glTexCoord0 = (textureTransform * vec4(glMultiTexCoord0,0.0,1.0)).st;	
-	
-	N = normalize(glNormalMatrix * glNormal);
-	t = normalize(glNormalMatrix * tangent);
-	b = normalize(glNormalMatrix * binormal);
-	
-	// NOTE: b<->t 
-	mat3 tbnMatrix = mat3(b.x, t.x, N.x,
-                          b.y, t.y, N.y,
-                          b.z, t.z, N.z);
-						  
-	v = vec3(glModelViewMatrix * glVertex);
-	
-	ViewVec = tbnMatrix * -v.xyz;
-	LightDir = tbnMatrix * glLightSource[0].position.xyz;
-	
-	
-	if( ignoreVertexColors != 0) 
-		C = glFrontMaterial.diffuse; 
-	else 
-		C = glColor;	
+	texCoord = (textureTransform * vec4(glMultiTexCoord0,0.0,1.0)).st;
+
+	N = normalize( n * glNormalMatrix );
+
+	//if ( projectionMatrix[3][3] == 1.0 )
+	//	ViewDir = vec3(0.0, 0.0, 1.0);	// orthographic view
+	//else
+		ViewDir = -v.xyz;
+	LightDir = glLightSource[0].position.xyz;
+
+	C = mix( glColor, vertexColorOverride, greaterThan( vertexColorOverride, vec4( 0.0 ) ) );
 }
