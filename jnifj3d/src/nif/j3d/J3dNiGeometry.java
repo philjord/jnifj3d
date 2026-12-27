@@ -10,6 +10,7 @@ import nif.appearance.NiGeometryAppearance;
 import nif.niobject.NiGeometry;
 import tools3d.utils.AppearanceFactory;
 import tools3d.utils.scenegraph.Fadable;
+import utils.source.FlatColorTextureSource;
 import utils.source.TextureSource;
 
 public abstract class J3dNiGeometry extends J3dNiAVObject implements Fadable {
@@ -20,6 +21,8 @@ public abstract class J3dNiGeometry extends J3dNiAVObject implements Fadable {
 	private TransparencyAttributes	normalTA	= null;
 
 	private TransparencyAttributes	faderTA		= null;
+	
+	private static FlatColorTextureSource flatColorTextureSource = new FlatColorTextureSource();
 
 	public J3dNiGeometry(NiGeometry niGeometry, NiToJ3dData niToJ3dData, TextureSource textureSource) {
 		this(niGeometry, niToJ3dData, textureSource, null);
@@ -75,7 +78,10 @@ public abstract class J3dNiGeometry extends J3dNiAVObject implements Fadable {
 	}
 
 	public static boolean textureExists(String texName, TextureSource ts) {
-		if (ts != null && texName != null && texName.length() > 0) {
+		if(texName.startsWith("#") ) {
+			//return true as loadTexture will return a texture
+			return true;
+		} else if (ts != null && texName != null && texName.length() > 0) {
 			// morrowind has bmp and tga endings ?
 			texName = texName.toLowerCase().trim();
 			if (texName.endsWith(".bmp"))
@@ -85,12 +91,17 @@ public abstract class J3dNiGeometry extends J3dNiAVObject implements Fadable {
 
 			return ts.textureFileExists(texName);
 		}
-
+		
+	
+		
+		
 		return false;
 	}
 
 	public static Texture loadTexture(String texName, TextureSource ts) {
-		if (ts != null && texName != null && texName.length() > 0) {
+		if (texName.startsWith("#")) {
+			return flatColorTextureSource.getTexture(texName);
+		} else if (ts != null && texName != null && texName.length() > 0) {
 			// morrowind has bmp and tga endings ?
 			texName = texName.toLowerCase().trim();
 			if (texName.endsWith(".bmp"))
@@ -100,6 +111,7 @@ public abstract class J3dNiGeometry extends J3dNiAVObject implements Fadable {
 
 			return ts.getTexture(texName);
 		}
+		
 
 		return null;
 	}
@@ -119,7 +131,9 @@ public abstract class J3dNiGeometry extends J3dNiAVObject implements Fadable {
 
 			return ts.getTextureUnitState(texName, dropMip0);
 		}
-
+		if (texName.startsWith("#")) {
+			return flatColorTextureSource.getTextureUnitState(texName);
+		}
 		return null;
 	}
 

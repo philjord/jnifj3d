@@ -41,7 +41,7 @@ import utils.source.TextureSource;
 public abstract class J3dNiTriBasedGeom extends J3dNiGeometry
 {
 
-	public static boolean USE_FIXED_BOUNDS = true;
+	public static boolean USE_FIXED_BOUNDS = true;// this means pull the bounds value from Nif and disable re-compute
 
 	public static boolean STRIPIFY = false; //Relevant to shape only (no advantage with shaders?) doesn't currently work with vert attributes
 

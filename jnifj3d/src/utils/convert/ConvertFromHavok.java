@@ -17,10 +17,12 @@ import nif.compound.NifVector4;
 public class ConvertFromHavok {
 	// actual code here:
 	//https://github.com/fo76utils/nifskope/blob/develop/src/gl/gltools.cpp#L642
-	/*
-static const float hkScale660 = 1.0 / 1.42875 * 10.0;
-static const float hkScale2010 = 1.0 / 1.42875 * 100.0;
-
+	//Note 1.42875f is 100 times as big as Nif scale of 0.9144f / 64f
+	//these don't seem to be useful, my maths actually just goes to 1 or 0.1
+	// which means bhkScaleMult is the same as getHavokScale
+	//static final float hkScale660 = 1.0f / 1.42875f * 10.0f;//Pre Skyrim
+	//static final float hkScale2010 = 1.0f / 1.42875f * 100.0f;//Skyrim+
+/*
 float bhkScale( const NifModel * nif )
 {
 	return (nif->getBSVersion() < 47) ? hkScale660 : hkScale2010;
@@ -55,6 +57,16 @@ float bhkScaleMult( const NifModel * nif )
 		} else {
 			// humans are about 128 units high which at  makes them 1.6256 meters tall would be correct size
 			return ConvertFromNif.toJ3d(6.9994f);//PRE_SKYRIM_HAVOK_TO_METERS_SCALE;//it is 7 times the nif
+		}
+	}
+
+	//FIXME: doesn't work well??
+	public static float getHavokScaleBetter(NifVer nifVer) {
+		//hkx file have no NifVer, but they are always Skyrim+
+		if (nifVer == null || (nifVer.BS_Version > 47)) {
+			return 1;
+		} else {
+			return 0.1f;
 		}
 	}
 

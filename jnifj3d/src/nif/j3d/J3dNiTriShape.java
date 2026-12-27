@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
 
+import org.jogamp.java3d.BoundingBox;
 import org.jogamp.java3d.BoundingSphere;
 import org.jogamp.java3d.IndexedGeometryArray;
 import org.jogamp.java3d.IndexedTriangleArray;
@@ -36,9 +37,10 @@ public class J3dNiTriShape extends J3dNiTriBasedGeom
 
 			if (USE_FIXED_BOUNDS)
 			{
-				getShape().setBoundsAutoCompute(false);// expensive to do regularly so animated node just get one
+			 	getShape().setBoundsAutoCompute(false);// expensive to do regularly so animated node just get one
 				getShape().setBounds(new BoundingSphere(new Point3d(data.center.x, data.center.y, data.center.z), data.radius));
-			}
+ 	
+			 }
 		}
 
 	}
